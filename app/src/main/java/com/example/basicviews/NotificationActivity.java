@@ -20,10 +20,15 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -39,6 +44,8 @@ import retrofit2.Response;
 public class NotificationActivity extends AppCompatActivity {
     Button b1;
     TextView tv1;
+    private FusedLocationProviderClient fusedLocationClient;
+    private static final int LOCATION_PERMISSION_REQUEST = 100;
     private static final String CHANNEL_ID = "default_channel";
 
     private void addNotification() {
@@ -92,30 +99,51 @@ public class NotificationActivity extends AppCompatActivity {
         b1.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                checkLocationPermission();
+                fusedLocationClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
 
-                if (isInternetAvailable(getApplicationContext())) {
-                    // Safe to make API calls
-                    Toast.makeText(getApplicationContext(),"available", Toast.LENGTH_SHORT).show();
-                    tv1.setText("internet available");
-                } else {
-                    // Show "No Internet connection"
-                    Toast.makeText(getApplicationContext(),"not available", Toast.LENGTH_SHORT).show();
-                    tv1.setText("internet not available");
-                }
-//                fetchProduct();
-                fetchJsonUsingTask();
-//                fetchJson();
-
-                //adb shell svc wifi enable
-                //adb shell svc data enable
-
-
-
-
-
-//                addNotification();
             }
         });
+    }
+
+    private void checkLocationPermission() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                != PackageManager.PERMISSION_GRANTED) {
+            // Request permission
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.ACCESS_FINE_LOCATION},
+                    LOCATION_PERMISSION_REQUEST);
+        } else {
+            // Permission already granted
+            getLastLocation();
+        }
+    }
+
+    private void getLastLocation() {
+        fusedLocationClient.getLastLocation()
+                .addOnSuccessListener(this, location -> {
+                    if (location != null) {
+                        double lat = location.getLatitude();
+                        double lon = location.getLongitude();
+                        tv1.setText("Latitude: " + lat + "\nLongitude: " + lon);
+                    } else {
+                        tv1.setText("Unable to get location. Try moving to an open area.");
+                    }
+                });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode,
+                                            String[] permissions,
+                                            int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == LOCATION_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                getLastLocation();
+            } else {
+                Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show();
+            }
+        }
     }
 
     public boolean isInternetAvailable(Context context) {
@@ -172,7 +200,7 @@ public class NotificationActivity extends AppCompatActivity {
             StringBuilder result = new StringBuilder();
 
             try {
-                URL url = new URL("https://dummyjson.com/products/1");
+                URL url = new URL("https://dummyjson1.com/products/1");
                 HttpURLConnection conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
                 conn.setConnectTimeout(10000);
@@ -190,9 +218,11 @@ public class NotificationActivity extends AppCompatActivity {
                 reader.close();
                 conn.disconnect();
 
-                handler.post(() -> tv1.setText(result.toString()));
+                handler.post(() ->
+                        tv1.setText(result.toString()));
 
-            } catch (Exception e) {
+            }
+            catch (Exception e) {
                 handler.post(() ->
                         tv1.setText("Error: " + e.getMessage())
                 );
@@ -236,9 +266,9 @@ public class NotificationActivity extends AppCompatActivity {
         }
 
         @Override
-        protected void onPostExecute(String result) {
-            super.onPostExecute(result);
-            tv1.setText(result);
+        protected void onPostExecute(String response) {
+            super.onPostExecute(response);
+            tv1.setText(response);
         }
     }
 
