@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
 import android.net.NetworkCapabilities;
+import android.net.Uri;
 import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
@@ -99,8 +100,9 @@ public class NotificationActivity extends AppCompatActivity {
         b1.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                checkLocationPermission();
+
                 fusedLocationClient = LocationServices.getFusedLocationProviderClient(getApplicationContext());
+                checkLocationPermission();
 
             }
         });
@@ -120,17 +122,42 @@ public class NotificationActivity extends AppCompatActivity {
     }
 
     private void getLastLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return;
+        }
         fusedLocationClient.getLastLocation()
                 .addOnSuccessListener(this, location -> {
                     if (location != null) {
                         double lat = location.getLatitude();
                         double lon = location.getLongitude();
-                        tv1.setText("Latitude: " + lat + "\nLongitude: " + lon);
+                        tv1.setText("Lat: " + lat + "\nLongitude: " + lon);
+                        String geoUri = "geo:" + lat + "," + lon + "?q=" + lat + "," + lon + "(You are here)";
+                        Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(geoUri));
+                        mapIntent.setPackage("com.google.android.apps.maps");
+                        startActivity(mapIntent);
                     } else {
                         tv1.setText("Unable to get location. Try moving to an open area.");
                     }
                 });
     }
+    private void openGoogleMapWithCurrentLocation() {
+        if (fusedLocationClient == null) {
+            fusedLocationClient = LocationServices.getFusedLocationProviderClient(this);
+        }
+
+        fusedLocationClient.getLastLocation()
+                .addOnSuccessListener(this, location -> {
+
+                });
+    }
+
 
     @Override
     public void onRequestPermissionsResult(int requestCode,
