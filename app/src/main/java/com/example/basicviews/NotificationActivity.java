@@ -30,6 +30,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.gms.location.FusedLocationProviderClient;
 import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -117,9 +118,37 @@ public class NotificationActivity extends AppCompatActivity {
                     LOCATION_PERMISSION_REQUEST);
         } else {
             // Permission already granted
-            getLastLocation();
+//            getLastLocation();
+            getFreshLocation();
+            //adb emu geo fix 89.3240 27.7172
         }
     }
+
+    private void getFreshLocation() {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return;
+        }
+        fusedLocationClient.getCurrentLocation(
+                Priority.PRIORITY_HIGH_ACCURACY,
+                null
+        ).addOnSuccessListener(location -> {
+            if (location != null) {
+                double lat = location.getLatitude();
+                double lon = location.getLongitude();
+                tv1.setText("Lat: " + lat + "\nLon: " + lon);
+            } else {
+                tv1.setText("Location is still null");
+            }
+        });
+    }
+
 
     private void getLastLocation() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -138,10 +167,10 @@ public class NotificationActivity extends AppCompatActivity {
                         double lat = location.getLatitude();
                         double lon = location.getLongitude();
                         tv1.setText("Lat: " + lat + "\nLongitude: " + lon);
-                        String geoUri = "geo:" + lat + "," + lon + "?q=" + lat + "," + lon + "(You are here)";
-                        Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(geoUri));
-                        mapIntent.setPackage("com.google.android.apps.maps");
-                        startActivity(mapIntent);
+//                        String geoUri = "geo:" + lat + "," + lon + "?q=" + lat + "," + lon + "(You are here)";
+//                        Intent mapIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(geoUri));
+//                        mapIntent.setPackage("com.google.android.apps.maps");
+//                        startActivity(mapIntent);
                     } else {
                         tv1.setText("Unable to get location. Try moving to an open area.");
                     }
