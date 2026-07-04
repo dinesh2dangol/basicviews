@@ -11,6 +11,7 @@ import com.example.basicviews.api.RetrofitClient;
 import com.example.basicviews.databinding.ActivityLoginBinding;
 import com.example.basicviews.models.LoginRequest;
 import com.example.basicviews.models.LoginResponse;
+import com.example.basicviews.utils.TokenManager;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -49,6 +50,8 @@ public class LoginActivity extends AppCompatActivity {
                 if (response.isSuccessful() && response.body() != null) {
 
                     LoginResponse login = response.body();
+                    TokenManager tokenManager = new TokenManager(LoginActivity.this);
+                    tokenManager.saveToken(login.accessToken);
 
 //                    Toast.makeText(LoginActivity.this,
 //                            "Logged in as: " + login.username,

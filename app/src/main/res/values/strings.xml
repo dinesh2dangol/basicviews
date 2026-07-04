@@ -65,4 +65,5 @@
     <string name="title_activity_tabbed_view">TabbedView</string>
     <string name="tab_text_1">Tab 1</string>
     <string name="tab_text_2">Tab 2</string>
+    <string name="action_logout">Logout</string>
 </resources>

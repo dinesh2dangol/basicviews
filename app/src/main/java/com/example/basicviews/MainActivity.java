@@ -17,6 +17,8 @@ import com.example.basicviews.databinding.ActivityMainBinding;
 
 import android.view.Menu;
 import android.view.MenuItem;
+import android.content.Intent;
+import com.example.basicviews.utils.TokenManager;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -26,6 +28,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        TokenManager tokenManager = new TokenManager(this);
+        if (tokenManager.getToken() == null) {
+            Intent intent = new Intent(this, LoginActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
 
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -74,6 +84,15 @@ public class MainActivity extends AppCompatActivity {
         }
         else if (id == R.id.action_about) {
             showAboutDialog();
+            return true;
+        }
+        else if (id == R.id.action_logout) {
+            TokenManager tokenManager = new TokenManager(this);
+            tokenManager.clearToken();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
             return true;
         }
 

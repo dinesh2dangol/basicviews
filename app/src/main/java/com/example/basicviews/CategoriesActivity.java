@@ -12,6 +12,12 @@ import android.widget.Toast;
 import com.example.basicviews.api.ApiService;
 import com.example.basicviews.api.RetrofitClient;
 import com.example.basicviews.models.Category;
+import com.example.basicviews.utils.TokenManager;
+import com.google.android.material.snackbar.Snackbar;
+
+import android.view.Menu;
+import android.view.MenuItem;
+import androidx.appcompat.widget.Toolbar;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,11 +33,50 @@ public class CategoriesActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        TokenManager tokenManager = new TokenManager(this);
+        if (tokenManager.getToken() == null) {
+            Intent intent = new Intent(this, LoginActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_categories);
+
+        Toolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+        if (getSupportActionBar() != null) {
+            getSupportActionBar().setTitle("Categories");
+        }
 
         listView = findViewById(R.id.listViewCategories);
 
         loadCategories();
+    }
+
+    private void loadCategories2() {
+        List<String> names = new ArrayList<>();
+        names.add("Apple");
+        names.add("Banana");
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                CategoriesActivity.this,
+                android.R.layout.simple_list_item_1,
+                names
+        );
+
+        listView.setAdapter(adapter);
+
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            String selectedItem = names.get(position);
+            if ("Apple".equals(selectedItem)) {
+                TokenManager tokenManager = new TokenManager(CategoriesActivity.this);
+                String token = tokenManager.getToken();
+                String message = "Selected: " + selectedItem + (token != null ? "\nToken: " + token.substring(0, 10) + "..." : "");
+                Snackbar.make(listView, message, Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void loadCategories() {
@@ -87,5 +132,31 @@ public class CategoriesActivity extends AppCompatActivity {
                 Log.e("API", "Error: " + t.getMessage());
             }
         });
+    }
+
+    @Override
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_main, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        int id = item.getItemId();
+
+        if (id == R.id.action_logout) {
+            TokenManager tokenManager = new TokenManager(this);
+            tokenManager.clearToken();
+            Intent intent = new Intent(this, LoginActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return true;
+        } else if (id == R.id.action_refresh) {
+            loadCategories();
+            return true;
+        }
+
+        return super.onOptionsItemSelected(item);
     }
 }
