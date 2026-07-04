@@ -30,7 +30,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         TokenManager tokenManager = new TokenManager(this);
-        if (tokenManager.getToken() == null) {
+        if (tokenManager.getToken() == null || tokenManager.getUserId() == -1) {
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
             finish();
@@ -80,6 +80,11 @@ public class MainActivity extends AppCompatActivity {
         }
         else if (id == R.id.action_refresh) {
             Snackbar.make(binding.getRoot(), "Refreshing...", Snackbar.LENGTH_SHORT).show();
+            return true;
+        }
+        else if (id == R.id.action_cart) {
+            Intent intent = new Intent(this, CartActivity.class);
+            startActivity(intent);
             return true;
         }
         else if (id == R.id.action_about) {

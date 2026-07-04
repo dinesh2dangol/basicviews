@@ -24,6 +24,15 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        TokenManager tokenManager = new TokenManager(this);
+        if (tokenManager.getToken() != null && tokenManager.getUserId() != -1) {
+            Intent intent = new Intent(this, CategoriesActivity.class);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -51,7 +60,7 @@ public class LoginActivity extends AppCompatActivity {
 
                     LoginResponse login = response.body();
                     TokenManager tokenManager = new TokenManager(LoginActivity.this);
-                    tokenManager.saveToken(login.accessToken);
+                    tokenManager.saveToken(login.accessToken, login.id);
 
 //                    Toast.makeText(LoginActivity.this,
 //                            "Logged in as: " + login.username,

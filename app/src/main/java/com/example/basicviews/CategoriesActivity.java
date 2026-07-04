@@ -35,7 +35,7 @@ public class CategoriesActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         TokenManager tokenManager = new TokenManager(this);
-        if (tokenManager.getToken() == null) {
+        if (tokenManager.getToken() == null || tokenManager.getUserId() == -1) {
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
             finish();
@@ -154,6 +154,10 @@ public class CategoriesActivity extends AppCompatActivity {
             return true;
         } else if (id == R.id.action_refresh) {
             loadCategories();
+            return true;
+        } else if (id == R.id.action_cart) {
+            Intent intent = new Intent(this, CartActivity.class);
+            startActivity(intent);
             return true;
         }
 

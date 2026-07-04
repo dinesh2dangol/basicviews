@@ -14,6 +14,12 @@
         android:title="@string/action_refresh"
         app:showAsAction="ifRoom" />
     <item
+        android:id="@+id/action_cart"
+        android:orderInCategory="250"
+        android:icon="@android:drawable/ic_menu_view"
+        android:title="Cart"
+        app:showAsAction="ifRoom" />
+    <item
         android:id="@+id/action_about"
         android:orderInCategory="300"
         android:title="@string/action_about"

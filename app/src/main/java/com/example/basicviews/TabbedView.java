@@ -28,7 +28,7 @@ public class TabbedView extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         TokenManager tokenManager = new TokenManager(this);
-        if (tokenManager.getToken() == null) {
+        if (tokenManager.getToken() == null || tokenManager.getUserId() == -1) {
             Intent intent = new Intent(this, LoginActivity.class);
             startActivity(intent);
             finish();
@@ -81,6 +81,10 @@ public class TabbedView extends AppCompatActivity {
             return true;
         } else if (id == R.id.action_settings) {
             Snackbar.make(binding.getRoot(), "Settings clicked", Snackbar.LENGTH_SHORT).show();
+            return true;
+        } else if (id == R.id.action_cart) {
+            Intent intent = new Intent(this, CartActivity.class);
+            startActivity(intent);
             return true;
         } else if (id == R.id.action_about) {
             showAboutDialog();

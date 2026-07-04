@@ -5,6 +5,8 @@ import com.example.basicviews.models.LoginRequest;
 import com.example.basicviews.models.LoginResponse;
 import com.example.basicviews.models.Product;
 import com.example.basicviews.models.ProductResponse;
+import com.example.basicviews.models.Cart;
+import com.example.basicviews.models.CartListResponse;
 
 import java.util.List;
 
@@ -22,9 +24,13 @@ public interface ApiService {
     @GET("products/categories")
     Call<List<Category>> getCategories();
 
-
-
     @GET("products/category/{category}")
     Call<ProductResponse> getProductsByCategory(@Path("category") String categoryName);
+
+    @GET("carts/user/{id}")
+    Call<CartListResponse> getUserCarts(@Path("id") int userId);
+
+    @POST("carts/add")
+    Call<Cart> addCart(@Body Object cartRequest);
 
 }
