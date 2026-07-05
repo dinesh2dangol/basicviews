@@ -26,11 +26,20 @@
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <com.google.android.material.switchmaterial.SwitchMaterial
+            android:id="@+id/switchCartSource"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_margin="16dp"
+            android:text="Use API" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerCart"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:layout_above="@id/layoutCartSummary" />
+            android:layout_above="@id/layoutCartSummary"
+            android:layout_below="@id/switchCartSource" />
 
         <LinearLayout
             android:id="@+id/layoutCartSummary"

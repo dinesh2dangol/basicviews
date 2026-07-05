@@ -18,6 +18,7 @@ import com.example.basicviews.api.ApiService;
 import com.example.basicviews.api.RetrofitClient;
 import com.example.basicviews.models.Cart;
 import com.example.basicviews.models.Product;
+import com.example.basicviews.utils.CartManager;
 import com.example.basicviews.utils.TokenManager;
 
 import java.util.Collections;
@@ -34,11 +35,13 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     Context context;
     List<Product> list;
     TokenManager tokenManager;
+    CartManager cartManager;
 
     public ProductAdapter(Context context, List<Product> list) {
         this.context = context;
         this.list = list;
         this.tokenManager = new TokenManager(context);
+        this.cartManager = new CartManager(context);
     }
 
     @NonNull
@@ -64,6 +67,14 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ProductV
     }
 
     private void addToCart(Product product) {
+        // Always save to local cart as requested
+        cartManager.addToLocalCart(product);
+
+        if (!cartManager.isUseApi()) {
+            Toast.makeText(context, product.title + " added to local cart!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         int userId = tokenManager.getUserId();
         if (userId == -1) {
             Toast.makeText(context, "Please login to add to cart", Toast.LENGTH_SHORT).show();

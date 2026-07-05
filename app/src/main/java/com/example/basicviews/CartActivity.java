@@ -18,9 +18,12 @@ import com.example.basicviews.api.RetrofitClient;
 import com.example.basicviews.databinding.ActivityCartBinding;
 import com.example.basicviews.models.Cart;
 import com.example.basicviews.models.CartListResponse;
+import com.example.basicviews.models.CartProduct;
+import com.example.basicviews.utils.CartManager;
 import com.example.basicviews.utils.TokenManager;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 import retrofit2.Call;
@@ -32,6 +35,7 @@ public class CartActivity extends AppCompatActivity {
     private ActivityCartBinding binding;
     private CartAdapter adapter;
     private TokenManager tokenManager;
+    private CartManager cartManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,6 +53,7 @@ public class CartActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         tokenManager = new TokenManager(this);
+        cartManager = new CartManager(this);
 
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
@@ -61,6 +66,12 @@ public class CartActivity extends AppCompatActivity {
         adapter = new CartAdapter(this, new ArrayList<>());
         binding.recyclerCart.setAdapter(adapter);
 
+        binding.switchCartSource.setChecked(cartManager.isUseApi());
+        binding.switchCartSource.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            cartManager.setUseApi(isChecked);
+            loadCart();
+        });
+
         loadCart();
 
         binding.btnCheckout.setOnClickListener(v -> 
@@ -69,6 +80,11 @@ public class CartActivity extends AppCompatActivity {
     }
 
     private void loadCart() {
+        if (!cartManager.isUseApi()) {
+            loadLocalCart();
+            return;
+        }
+
         int userId = tokenManager.getUserId();
         if (userId == -1) {
             Toast.makeText(this, "User not logged in", Toast.LENGTH_SHORT).show();
@@ -84,9 +100,10 @@ public class CartActivity extends AppCompatActivity {
                 binding.progressCart.setVisibility(View.GONE);
                 if (response.isSuccessful() && response.body() != null && !response.body().carts.isEmpty()) {
                     Cart cart = response.body().carts.get(0);
-                    updateUI(cart);
+                    updateUI(cart.products, cart.total);
                 } else {
                     Toast.makeText(CartActivity.this, "Cart is empty", Toast.LENGTH_SHORT).show();
+                    updateUI(new ArrayList<>(), 0);
                 }
             }
 
@@ -99,10 +116,19 @@ public class CartActivity extends AppCompatActivity {
         });
     }
 
-    private void updateUI(Cart cart) {
-        adapter = new CartAdapter(this, cart.products);
+    private void loadLocalCart() {
+        List<CartProduct> items = cartManager.getLocalCartItems();
+        double total = cartManager.getLocalCartTotal();
+        updateUI(items, total);
+        if (items.isEmpty()) {
+            Toast.makeText(this, "Local cart is empty", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void updateUI(List<CartProduct> products, double total) {
+        adapter = new CartAdapter(this, products);
         binding.recyclerCart.setAdapter(adapter);
-        binding.txtCartTotal.setText(String.format(Locale.US, "$%.2f", cart.total));
+        binding.txtCartTotal.setText(String.format(Locale.US, "$%.2f", total));
     }
 
     @Override
