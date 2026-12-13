@@ -15,11 +15,21 @@
             android:id="@+id/button_first"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="69dp"
             android:text="@string/next"
             app:layout_constraintBottom_toTopOf="@id/textview_first"
-            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <Button
+            android:id="@+id/button_sec"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Previous"
+            app:layout_constraintBottom_toBottomOf="@id/button_first"
+            app:layout_constraintStart_toEndOf="@id/button_first"
+            app:layout_constraintTop_toTopOf="@id/button_first" />
 
         <TextView
             android:id="@+id/textview_first"
